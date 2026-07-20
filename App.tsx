@@ -1,20 +1,47 @@
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
 
-export default function App() {
+import { AppProviders } from './src/app/AppProviders';
+import { bootstrapApp } from './src/app/bootstrap';
+import { logger } from './src/lib/logger';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { useAppFonts } from './src/theme/useAppFonts';
+import { useAppTheme } from './src/theme/useAppTheme';
+
+const bootstrapState = bootstrapApp();
+
+function AppContent() {
+  const { statusBarStyle } = useAppTheme();
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      <RootNavigator />
+      <StatusBar style={statusBarStyle} />
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  const [fontsLoaded, fontError] = useAppFonts();
+
+  useEffect(() => {
+    if (fontError) {
+      logger.error('Plus Jakarta Sans gagal dimuat.', { fontError });
+    }
+
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync();
+    }
+  }, [fontError, fontsLoaded]);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
+  return (
+    <AppProviders bootstrap={bootstrapState}>
+      <AppContent />
+    </AppProviders>
+  );
+}

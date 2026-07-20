@@ -35,7 +35,10 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+coverage/
 
 # generated native folders
 /ios
 /android
+google-services.json
+GoogleService-Info.plist
